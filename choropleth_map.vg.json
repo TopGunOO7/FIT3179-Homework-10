@@ -1,0 +1,92 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "width": 1000,
+  "height": 600,
+  "title": {
+    "text": "Malaysia House Prices by State (% of National Total), 2022",
+    "fontSize": 20,
+    "fontWeight": "bold",
+    "anchor": "start"
+  },
+  "projection": {"type": "equalEarth"},
+
+  "layer": [
+    {
+      "data": {
+        "url": "https://raw.githubusercontent.com/GurgobindSingh/FIT3179_Homework10/main/malaysia_map.topojson",
+        "format": {"type": "topojson", "feature": "ne_10m_graticules_1"}  
+      },
+      "mark": {"type": "geoshape", "stroke": "#cccccc", "strokeWidth": 0.5, "fill": null}
+    },
+    {
+      "data": {
+        "url": "https://raw.githubusercontent.com/GurgobindSingh/FIT3179_Homework10/main/malaysia_map.topojson",
+        "format": {"type": "topojson", "feature": "my"}
+      },
+      "transform": [
+        {
+          "lookup": "properties.name",
+          "from": {
+            "data": {
+              "url": "https://raw.githubusercontent.com/GurgobindSingh/FIT3179_Homework10/main/house_price_2022.csv",
+              "format": {"type": "csv"}
+            },
+            "key": "State",
+            "fields": ["Relative House Price (%)"]
+          }
+        },
+        {
+          "calculate": "isValid(datum['Relative House Price (%)']) ? datum['Relative House Price (%)'] : null",
+          "as": "HousePrice"
+        },
+        {
+          "calculate": "isValid(datum['Relative House Price (%)']) ? (datum['Relative House Price (%)'] <= 5 ? 'Very Low Price (≤5%)' : datum['Relative House Price (%)'] <= 7 ? 'Low Price (5–7%)' : datum['Relative House Price (%)'] <= 9 ? 'Moderate Price (7–9%)' : datum['Relative House Price (%)'] <= 11 ? 'High Price (9–11%)' : 'Very High Price (>11%)') : 'Data Not Available'",
+          "as": "Price_Level"
+        }
+      ],
+      "mark": {"type": "geoshape", "stroke": "#ffffff", "strokeWidth": 0.5},
+      "encoding": {
+        "color": {
+          "field": "Price_Level",
+          "type": "ordinal",
+          "scale": {
+            "domain": [
+              "Very Low Price (≤5%)",
+              "Low Price (5–7%)",
+              "Moderate Price (7–9%)",
+              "High Price (9–11%)",
+              "Very High Price (>11%)",
+              "Data Not Available"
+            ],
+            "range": ["#fee5d9", "#fcae91", "#fb6a4a", "#de2d26", "#a50f15", "#d9d9d9"]
+          },
+          "legend": {
+            "title": "Relative House Price (%)",
+            "titleFontSize": 14,
+            "labelFontSize": 12,
+            "symbolSize": 400,
+            "orient": "right",
+            "direction": "vertical",
+            "offset": 20
+          }
+        },
+        "tooltip": [
+          {"field": "properties.name", "type": "nominal", "title": "State"},
+          {"field": "HousePrice", "type": "quantitative", "format": ".2f", "title": "Relative House Price (%)"},
+          {"field": "Price_Level", "type": "nominal", "title": "Price Category"}
+        ],
+        "opacity": {
+          "condition": {"selection": "price_sel", "value": 1},
+          "value": 0.2
+        }
+      },
+      "selection": {
+        "price_sel": {
+          "type": "multi",
+          "fields": ["Price_Level"],
+          "bind": "legend"
+        }
+      }
+    }
+  ]
+}

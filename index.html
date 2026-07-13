@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Housing Affordability in Malaysia</title>
+
+  <!-- Import Vega & Vega-Lite -->
+  <script src="https://cdn.jsdelivr.net/npm/vega@5.29.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-lite@5.17.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-embed@6.28.0"></script>
+  
+  <style>
+    body {
+      font-family: "Times New Roman", serif;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+
+    h1 {
+      margin-top: 30px;
+      margin-bottom: 20px;
+      font-size: 32px;
+    }
+
+    .viz-container {
+      margin: 0 auto;
+      width: 1000px;
+      padding: 20px 0;
+      position: relative; /* for absolute positioning of dropdown */
+    }
+
+    /* Style for year selector */
+    #yearSelector {
+      position: absolute;
+      top: 0;
+      right: 0;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Housing Affordability in Malaysia</h1>
+
+  <!-- Choropleth Map -->
+  <div class="viz-container" id="choropleth_map"></div>
+
+  <!-- Bar Chart with dropdown selector -->
+  <div class="viz-container">
+    <div id="yearSelector"></div>
+    <div id="bar_chart"></div>
+  </div>
+
+  <script type="text/javascript">
+    // Choropleth Map
+    vegaEmbed('#choropleth_map', "choropleth_map.vg.json", {
+      actions: false,
+      renderer: "canvas"
+    }).catch(console.error);
+
+    // Bar Chart
+    vegaEmbed('#bar_chart', "bar_chart.vg.json", {
+      actions: false,
+      renderer: "canvas"
+    }).catch(console.error);
+  </script>
+
+</body>
+</html>

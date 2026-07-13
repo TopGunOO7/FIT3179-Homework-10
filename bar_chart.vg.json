@@ -1,0 +1,142 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "width": 900,
+  "height": 500,
+  "data": {
+    "url": "https://raw.githubusercontent.com/GurgobindSingh/FIT3179_Homework10/main/household_income.csv",
+    "format": {
+      "type": "csv",
+      "parse": {
+        "year": "number",
+        "income_median": "number"
+      }
+    }
+  },
+  "title": {
+    "text": "Median Household Income in Malaysia by State (2012-2022)",
+    "fontSize": 18,
+    "anchor": "start",
+    "fontWeight": "bold"
+  },
+  "params": [
+    {
+      "name": "YearSelect",
+      "bind": {
+        "input": "select",
+        "options": [2012, 2014, 2016, 2019, 2020, 2022],
+        "name": "Select Year: ",
+        "element": "#yearSelector"
+      },
+      "value": 2022
+    }
+  ],
+  "transform": [
+    {"calculate": "datum.income_median", "as": "IncomeValue"},
+    {
+      "window": [{"op": "rank", "as": "rank_desc"}],
+      "sort": [{"field": "IncomeValue", "order": "descending"}],
+      "groupby": ["year"]
+    },
+    {
+      "window": [{"op": "rank", "as": "rank_asc"}],
+      "sort": [{"field": "IncomeValue", "order": "ascending"}],
+      "groupby": ["year"]
+    },
+    {"filter": "datum.year == YearSelect"}
+  ],
+  "layer": [
+    {
+      "mark": {"type": "bar", "cornerRadiusEnd": 3},
+      "encoding": {
+        "x": {
+          "field": "state",
+          "type": "nominal",
+          "title": "State",
+          "sort": {"field": "IncomeValue", "order": "descending"},
+          "axis": {"labelAngle": -40, "labelFontSize": 11}
+        },
+        "y": {
+          "field": "IncomeValue",
+          "type": "quantitative",
+          "title": "Median Household Income (RM)",
+          "axis": {"grid": true}
+        },
+        "color": {
+          "condition": [
+            {"test": "datum.rank_desc == 1", "value": "#FFD700"},
+            {"test": "datum.rank_desc == 2", "value": "#C0C0C0"},
+            {"test": "datum.rank_desc == 3", "value": "#CD7F32"}
+          ],
+          "value": "#90A4AE"
+        },
+        "tooltip": [
+          {"field": "state", "type": "nominal", "title": "State"},
+          {"field": "year", "type": "quantitative", "title": "Year"},
+          {"field": "IncomeValue", "type": "quantitative", "title": "Median Income (RM)", "format": ",.0f"},
+          {"field": "rank_desc", "type": "quantitative", "title": "Rank (desc)"}
+        ]
+      }
+    },
+    {
+      "transform": [{"filter": "datum.rank_desc == 1"}],
+      "mark": {
+        "type": "text",
+        "dy": -10,
+        "align": "center",
+        "fontSize": 12,
+        "fontWeight": "bold",
+        "fill": "black"
+      },
+      "encoding": {
+        "x": {"field": "state", "type": "nominal"},
+        "y": {"field": "IncomeValue", "type": "quantitative"},
+        "text": {"value": "Highest"}
+      }
+    },
+    {
+      "transform": [{"filter": "datum.rank_asc == 1"}],
+      "mark": {
+        "type": "text",
+        "dy": -10,
+        "align": "center",
+        "fontSize": 12,
+        "fontWeight": "bold",
+        "fill": "black"
+      },
+      "encoding": {
+        "x": {"field": "state", "type": "nominal"},
+        "y": {"field": "IncomeValue", "type": "quantitative"},
+        "text": {"value": "Lowest"}
+      }
+    },
+    {
+      "data": {
+        "values": [
+          {"year": 2012, "event": "Post-2008 recovery period"},
+          {"year": 2014, "event": "Introduction of GST (2015) soon"},
+          {"year": 2016, "event": "Oil price drop impact"},
+          {"year": 2019, "event": "Pre-COVID stable growth"},
+          {"year": 2020, "event": "COVID-19 pandemic begins"},
+          {"year": 2022, "event": "Post-COVID recovery phase"}
+        ]
+      },
+      "transform": [{"filter": "datum.year == YearSelect"}],
+      "mark": {
+        "type": "text",
+        "x": 450,
+        "y": 40,
+        "align": "center",
+        "fontSize": 13,
+        "fontStyle": "italic",
+        "fontWeight": "bold",
+        "fill": "#37474F",
+        "background": "#ECEFF1",
+        "cornerRadius": 5,
+        "padding": 5
+      },
+      "encoding": {
+        "text": {"field": "event"}
+      }
+    }
+  ]
+}
